@@ -22,6 +22,8 @@ def require_project(doc, method=None):
 	"""제출 전에 현장이 지정됐는지 확인한다."""
 	if doc.doctype not in PROJECT_REQUIRED:
 		return
+	if doc.get("is_opening") == "Yes":  # 천연경영 이월 잔액은 현장 없음
+		return
 	if doc.get("project"):
 		return
 	missing = [row.idx for row in doc.get("items") or [] if not row.get("project")]
@@ -42,3 +44,16 @@ def refresh_project_margin(doc, method=None):
 		project.update_purchase_costing()
 		project.calculate_gross_margin()
 		project.db_update()
+
+
+def fill_item_project(doc, method=None):
+	"""문서 머리의 현장을 품목 줄에도 채운다.
+
+	ERPNext는 매입원가를 품목 줄의 현장 기준으로 집계하므로, 머리에만 현장이 있으면
+	현장 원가에 잡히지 않는다.
+	"""
+	if not doc.get("project"):
+		return
+	for row in doc.get("items") or []:
+		if hasattr(row, "project") and not row.get("project"):
+			row.project = doc.project

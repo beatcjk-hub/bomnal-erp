@@ -96,7 +96,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "bomnal.install.before_install"
-# after_install = "bomnal.install.after_install"
+after_install = "bomnal.setup.after_install"
 
 # Uninstallation
 # ------------
@@ -160,14 +160,38 @@ app_license = "mit"
 # Hook on document methods and events
 
 doc_events = {
-	"Purchase Order": {"before_submit": "bomnal.bomnal.project_rules.require_project"},
-	"Sales Order": {"before_submit": "bomnal.bomnal.project_rules.require_project"},
+	"Company": {"after_insert": "bomnal.setup.on_company_insert"},
+	"Customer": {"validate": "bomnal.biz_no.validate"},
+	"Supplier": {"validate": "bomnal.biz_no.validate"},
+	"Quotation": {"before_validate": "bomnal.taxes.fill_taxes"},
+	"Purchase Order": {
+		"before_validate": [
+			"bomnal.taxes.fill_taxes",
+			"bomnal.bomnal.project_rules.fill_item_project",
+		],
+		"before_submit": "bomnal.bomnal.project_rules.require_project",
+	},
+	"Sales Order": {
+		"before_validate": [
+			"bomnal.taxes.fill_taxes",
+			"bomnal.bomnal.project_rules.fill_item_project",
+		],
+		"before_submit": "bomnal.bomnal.project_rules.require_project",
+	},
 	"Purchase Invoice": {
+		"before_validate": [
+			"bomnal.taxes.fill_taxes",
+			"bomnal.bomnal.project_rules.fill_item_project",
+		],
 		"before_submit": "bomnal.bomnal.project_rules.require_project",
 		"on_submit": "bomnal.bomnal.project_rules.refresh_project_margin",
 		"on_cancel": "bomnal.bomnal.project_rules.refresh_project_margin",
 	},
 	"Sales Invoice": {
+		"before_validate": [
+			"bomnal.taxes.fill_taxes",
+			"bomnal.bomnal.project_rules.fill_item_project",
+		],
 		"before_submit": "bomnal.bomnal.project_rules.require_project",
 		"on_submit": "bomnal.bomnal.project_rules.refresh_project_margin",
 		"on_cancel": "bomnal.bomnal.project_rules.refresh_project_margin",

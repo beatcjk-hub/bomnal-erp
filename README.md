@@ -11,13 +11,25 @@
 
 - 매입·매출 문서(발주, 매입, 수주, 청구)는 현장 없이 제출할 수 없음
 - 매입·청구 제출/취소 시 현장 손익(청구액, 매입원가, 이익률) 자동 재계산
+- 거래처 사업자등록번호 검증(국세청 검증식)과 자동 서식(000-00-00000), 대표자·업태·종목 필드
+- 부가세 10% 매출/매입 세금 템플릿과 부가세예수금·부가세대급금 계정 자동 생성. API로 만든 문서에도 세금 줄 자동 적용
+- 매입·지급·분개에 "자금 출처"(법인카드, 법인계좌, 현금 전도금, 직원 개인 선지출)
+- 문서 머리의 현장을 품목 줄에 자동 복사 (현장 원가 누락 방지)
 - `web/`: 현장별 손익 목록 화면 (예상 원가 초과 현장 빨간색)
+- `tools/migrate_chunyeon.py`: 천연경영 백업 → 거래처·품목·기초잔액 이관 (`--dry-run`으로 미리보기, 여러 번 실행해도 중복 없음)
 
 ## 설치
 
 1. ERPNext: [frappe_docker](https://github.com/frappe/frappe_docker)로 설치
 2. 커스텀 앱: `bench get-app <이 저장소 주소>` 후 `bench --site <사이트> install-app bomnal`
 3. 화면: `cd web && cp .env.example .env.local` → ERPNext API 키 입력 → `npm install && npm run dev`
+
+## 천연경영 이관
+
+1. 백업(.dat, MySQL 덤프)을 임시 MariaDB에 복원
+2. `cd tools && pip install -r requirements.txt`
+3. 환경변수(LEGACY_DB_*, ERPNEXT_*, ERPNEXT_COMPANY) 설정 후 `python migrate_chunyeon.py --dry-run` → `tools/out/*.csv` 확인
+4. `python migrate_chunyeon.py`로 반영. 로그인·서버 정보 열은 읽지 않음
 
 ## 결정 사항
 
