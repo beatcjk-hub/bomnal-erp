@@ -31,7 +31,7 @@ td.n, th.n { text-align: right; }
 tr.over td { background: var(--warn-bg); }
 .pos { color: var(--good); } .neg { color: var(--bad); }
 .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--bad); color: #fff; margin-left: 6px; vertical-align: 1px; }
-.meter { width: 120px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.meter { width: 80px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
 .meter i { display: block; height: 100%; background: var(--accent); }
 .meter.over i { background: var(--bad); }
 .stack { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--line); margin: 8px 14px; }
@@ -39,4 +39,51 @@ tr.over td { background: var(--warn-bg); }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 14px 12px; font-size: 13px; }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--sw); }
 .note { color: var(--muted); font-size: 12px; }
-@media (max-width: 640px) { .hide-sm { display: none; } th, td { padding: 8px 10px; } }
+@media (max-width: 640px) { .hide-sm { display: none !important; } th, td { padding: 8px 10px; font-size: 14px; } }
+
+/* ---- 차트: 이익=파랑, 손해=빨강, 원가=회색 ---- */
+:root { --profit: #257de0; --loss: #ec4647; --costbar: #a3a9b3; --grid: #e7e7e7; --ink2: #666; }
+@media (prefers-color-scheme: dark) {
+  :root { --profit: #338ced; --loss: #eb6263; --costbar: #5d636d; --grid: #303030; --ink2: #9c9c9c; }
+}
+.chart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 8px; margin-bottom: 20px; }
+.chart figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 6px; font-size: 15px; }
+.chart svg { width: 100%; height: auto; display: block; font-family: inherit; }
+.legend-inline { display: inline-flex; gap: 14px; font-size: 13px; color: var(--ink2); }
+.legend-inline span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--sw); vertical-align: -1px; }
+.chart .zero { stroke: var(--ink2); stroke-width: 1.25; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { fill: var(--ink2); font-size: 12px; }
+.chart .name { fill: var(--ink); font-size: 14px; text-decoration: underline; text-decoration-color: var(--line); }
+.chart .val { fill: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .cat { fill: var(--ink2); font-size: 13px; }
+.chart .cat.strong { fill: var(--ink); font-weight: 700; }
+.wf .rev, .wf .gain { fill: var(--profit); } .wf .loss { fill: var(--loss); } .wf .cost { fill: var(--costbar); }
+.wf .link { stroke: var(--ink2); stroke-dasharray: 3 3; }
+.wf .step:hover rect { opacity: .85; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; color: #fff; }
+.pill.gain { background: var(--profit); } .pill.loss { background: var(--loss); }
+.tile.gain { border-left: 4px solid var(--profit); } .tile.loss { border-left: 4px solid var(--loss); }
+.v.loss-text { color: var(--loss); } .v.gain-text { color: var(--profit); }
+td.loss-text { color: var(--loss); font-weight: 600; } td.gain-text { color: var(--profit); font-weight: 600; }
+
+/* 이익·손해 막대 (HTML) */
+.plbars { list-style: none; }
+.plbars li { display: grid; grid-template-columns: minmax(120px, 200px) 1fr minmax(150px, 190px); grid-template-areas: "nm track amt"; align-items: center; gap: 12px; padding: 7px 4px; border-radius: 8px; }
+.plbars li:hover { background: var(--bg); }
+.plbars .nm { grid-area: nm; text-align: right; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plbars .amt { grid-area: amt; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plbars .amt small { font-weight: 500; color: var(--ink2); }
+.plbars .track { grid-area: track; position: relative; height: 22px; }
+.plbars .track::before { content: ""; position: absolute; left: var(--zero); top: -8px; bottom: -8px; border-left: 1.25px solid var(--ink2); }
+.plbars .track i { position: absolute; top: 2px; bottom: 2px; }
+.plbars .track i.gain { background: var(--profit); border-radius: 0 4px 4px 0; }
+.plbars .track i.loss { background: var(--loss); border-radius: 4px 0 0 4px; }
+.plaxis { display: grid; grid-template-columns: minmax(120px, 200px) 1fr minmax(150px, 190px); gap: 12px; padding: 2px 4px 4px; font-size: 12px; color: var(--ink2); }
+.plaxis span { grid-column: 2; position: relative; left: var(--zero); transform: translateX(-50%); width: max-content; }
+@media (max-width: 640px) {
+  .plbars li { grid-template-columns: 1fr auto; grid-template-areas: "nm amt" "track track"; gap: 4px 8px; }
+  .plbars .nm { text-align: left; }
+  .plaxis { grid-template-columns: 1fr; } .plaxis span { grid-column: 1; }
+}
+.tile .v.warn-text { color: var(--bad); }

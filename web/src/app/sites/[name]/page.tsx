@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Waterfall from "@/components/Waterfall";
 import { getSite, type CostType } from "@/lib/erpnext";
-import { COST_COLORS, pct, won } from "@/lib/format";
+import { pct, won } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,7 @@ export default async function SitePage({ params }: { params: Promise<{ name: str
   const s = await getSite(decodeURIComponent(name));
   if (!s) notFound();
 
-  const types = Object.keys(COST_COLORS) as CostType[];
-  const costBase = Math.max(s.total_cost, s.estimated_costing || 0, 1);
+  const types: CostType[] = ["자재비", "외주비", "경비", "인건비"];
 
   return (
     <>
@@ -23,9 +23,11 @@ export default async function SitePage({ params }: { params: Promise<{ name: str
       <section className="tiles">
         <div className="tile"><div className="k">계약 매출</div><div className="v">{won(s.revenue)}</div></div>
         <div className="tile"><div className="k">현장 원가</div><div className="v">{won(s.total_cost)}</div></div>
-        <div className="tile"><div className="k">이익 · 이익률</div>
-          <div className={`v ${s.profit < 0 ? "neg" : ""}`}>{won(s.profit)} <small>{pct(s.margin)}</small></div></div>
+        <div className={`tile ${s.profit < 0 ? "loss" : "gain"}`}><div className="k">{s.profit < 0 ? "손해" : "이익"} · 이익률</div>
+          <div className={`v ${s.profit < 0 ? "loss-text" : "gain-text"}`}>{s.profit < 0 ? "−" : "+"}{won(Math.abs(s.profit))} <small>{pct(s.margin)}</small></div></div>
       </section>
+
+      <Waterfall site={s} />
 
       <div className="card">
         <h2>매출</h2>
@@ -33,7 +35,7 @@ export default async function SitePage({ params }: { params: Promise<{ name: str
           <tbody>
             <tr><td>본계약</td><td className="n">{won(s.contract)}</td></tr>
             <tr><td>추가공사</td><td className="n">{won(s.change_order)}</td></tr>
-            <tr><td>감액</td><td className="n">−{won(s.reduction)}</td></tr>
+            <tr><td>감액</td><td className="n">{s.reduction ? `−${won(s.reduction)}` : won(0)}</td></tr>
             <tr><td><b>계약 매출</b></td><td className="n"><b>{won(s.revenue)}</b></td></tr>
             <tr><td>청구</td><td className="n">{won(s.billed)}</td></tr>
             <tr><td>입금</td><td className="n">{won(s.received)}</td></tr>
@@ -43,17 +45,18 @@ export default async function SitePage({ params }: { params: Promise<{ name: str
       </div>
 
       <div className="card">
-        <h2>원가 구성 {s.estimated_costing ? `· 예상 원가 ${won(s.estimated_costing)}의 ${pct(s.cost_vs_estimate)}` : ""}</h2>
-        <div className="stack" title="막대 전체 길이 = 예상 원가와 실제 원가 중 큰 값">
-          {types.map((t) => s.cost[t] > 0 && (
-            <i key={t} style={{ width: `${(s.cost[t] / costBase) * 100}%`, background: COST_COLORS[t] }} />
-          ))}
-        </div>
-        <div className="legend">
-          {types.map((t) => (
-            <span key={t} style={{ ["--sw" as string]: COST_COLORS[t] }}>{t} {won(s.cost[t])}</span>
-          ))}
-        </div>
+        <h2>원가 구성{s.estimated_costing ? ` · 예상 원가 ${won(s.estimated_costing)} 대비 ${pct(s.cost_vs_estimate)}` : ""}</h2>
+        <table>
+          <thead><tr><th>항목</th><th className="n">금액</th><th className="n">매출 대비</th></tr></thead>
+          <tbody>
+            {types.map((t) => (
+              <tr key={t}><td>{t}</td><td className="n">{won(s.cost[t])}</td>
+                <td className="n">{s.revenue ? pct((s.cost[t] / s.revenue) * 100) : "-"}</td></tr>
+            ))}
+            <tr><td><b>합계</b></td><td className="n"><b>{won(s.total_cost)}</b></td>
+              <td className={`n ${s.over_budget ? "loss-text" : ""}`}>{s.revenue ? pct((s.total_cost / s.revenue) * 100) : "-"}</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <div className="card">

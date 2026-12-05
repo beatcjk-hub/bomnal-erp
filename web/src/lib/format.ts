@@ -9,7 +9,3 @@ export const man = (n: number) => {
 };
 
 export const pct = (n: number | null | undefined) => (n == null ? "-" : `${n.toFixed(1)}%`);
-
-export const COST_COLORS: Record<string, string> = {
-  자재비: "var(--c1)", 외주비: "var(--c2)", 경비: "var(--c3)", 인건비: "var(--c4)",
-};
