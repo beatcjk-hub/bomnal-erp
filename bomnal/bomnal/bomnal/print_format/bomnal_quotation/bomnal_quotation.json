@@ -1,0 +1,20 @@
+{
+ "doctype": "Print Format",
+ "name": "봄날 견적서",
+ "doc_type": "Quotation",
+ "module": "Bomnal",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "print_format_builder": 0,
+ "raw_printing": 0,
+ "disabled": 0,
+ "font_size": 11,
+ "margin_top": 12,
+ "margin_bottom": 12,
+ "margin_left": 12,
+ "margin_right": 12,
+ "page_number": "Hide",
+ "html": "<style>.bn { font-family: \"Noto Sans KR\", \"Malgun Gothic\", sans-serif; font-size: 11px; color: #111; }\n.bn h1 { text-align: center; font-size: 24px; letter-spacing: 12px; margin: 0 0 4px; }\n.bn .sub { text-align: center; color: #555; margin-bottom: 12px; }\n.bn table { width: 100%; border-collapse: collapse; }\n.bn td, .bn th { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; font-size: 11px; }\n.bn th { background: #f0f0f0; font-weight: 600; text-align: center; }\n.bn .party td.lbl { background: #f7f7f7; width: 52px; text-align: center; white-space: nowrap; }\n.bn .party td.side { width: 22px; text-align: center; font-weight: 600; background: #eee; line-height: 1.4; }\n.bn .num { text-align: right; white-space: nowrap; }\n.bn .total { margin: 10px 0; padding: 8px 10px; border: 2px solid #111; font-size: 13px; font-weight: 600; }\n.bn .total span { float: right; }\n.bn .foot td { background: #fafafa; font-weight: 600; }\n.bn .note { margin-top: 10px; white-space: pre-wrap; }\n.bn .gap { height: 8px; }\n</style>\n{%- set sup = party_info(\"Company\", doc.company) -%}\n{%- set to = doc.customer_name or doc.party_name -%}\n<div class=\"bn\">\n<h1>견적서</h1>\n<div class=\"sub\">견적일 {{ frappe.utils.formatdate(doc.transaction_date, \"yyyy년 MM월 dd일\") }} · No. {{ doc.name }}{% if doc.valid_till %} · 유효기간 {{ frappe.utils.formatdate(doc.valid_till, \"yyyy년 MM월 dd일\") }}까지{% endif %}</div>\n<table>\n<tr><td style=\"width:50%;vertical-align:top;border:none;padding:0 12px 0 0\">\n<div style=\"font-size:16px;font-weight:600;border-bottom:1px solid #333;padding:8px 0\">{{ to }} 귀하</div>\n{% if doc.project %}<div style=\"padding:6px 0\">현장: {{ frappe.db.get_value(\"Project\", doc.project, \"project_name\") }}</div>{% endif %}\n<div style=\"padding:6px 0\">아래와 같이 견적합니다.</div>\n</td><td style=\"border:none;padding:0\">\n<table class=\"party\">\n<tr><td class=\"side\" rowspan=\"5\">공<br>급<br>자</td><td class=\"lbl\">등록번호</td><td>{{ sup.biz_reg_no or \"\" }}</td></tr>\n<tr><td class=\"lbl\">상호</td><td>{{ sup.name }}</td></tr>\n<tr><td class=\"lbl\">대표자</td><td>{{ sup.ceo_name or \"\" }}</td></tr>\n<tr><td class=\"lbl\">주소</td><td>{{ sup.address or \"\" }}</td></tr>\n<tr><td class=\"lbl\">업태/종목</td><td>{{ sup.biz_type or \"\" }} / {{ sup.biz_item or \"\" }}</td></tr>\n</table></td></tr></table>\n<div class=\"total\">합계금액 일금 {{ won_korean(doc.grand_total) }}원정 <span>₩ {{ won(doc.grand_total) }} (부가세 포함)</span></div>\n<table>\n<tr><th style=\"width:28px\">No</th><th>품명</th><th style=\"width:60px\">수량</th><th style=\"width:90px\">단가</th><th style=\"width:110px\">금액</th></tr>\n{%- for row in doc.items %}\n<tr><td class=\"num\" style=\"text-align:center\">{{ row.idx }}</td><td>{{ row.item_name }}{% if row.description and row.description != row.item_name %}<br><small style=\"color:#555\">{{ frappe.utils.strip_html(row.description) }}</small>{% endif %}</td>\n<td class=\"num\">{{ frappe.utils.fmt_money(row.qty, precision=0) }} {{ \"\" if row.uom in (\"Nos\", \"Unit\") else (row.uom or \"\") }}</td><td class=\"num\">{{ won(row.rate) }}</td><td class=\"num\">{{ won(row.net_amount) }}</td></tr>\n{%- endfor %}\n<tr class=\"foot\"><td colspan=\"4\" style=\"text-align:center\">공급가액</td><td class=\"num\">{{ won(doc.net_total) }}</td></tr>\n<tr class=\"foot\"><td colspan=\"4\" style=\"text-align:center\">부가세</td><td class=\"num\">{{ won(doc.total_taxes_and_charges) }}</td></tr>\n<tr class=\"foot\"><td colspan=\"4\" style=\"text-align:center\">합계</td><td class=\"num\">{{ won(doc.grand_total) }}</td></tr>\n</table>\n{% if doc.terms %}<div class=\"note\">특기사항<br>{{ frappe.utils.strip_html(doc.terms) }}</div>{% endif %}\n</div>",
+ "default_print_language": "ko"
+}

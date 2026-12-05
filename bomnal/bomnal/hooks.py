@@ -87,16 +87,21 @@ app_license = "mit"
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "bomnal.utils.jinja_methods",
-# 	"filters": "bomnal.utils.jinja_filters"
-# }
+jinja = {
+	"methods": [
+		"bomnal.utils.won_korean",
+		"bomnal.utils.won",
+		"bomnal.utils.party_info",
+	],
+}
 
 # Installation
 # ------------
 
 # before_install = "bomnal.install.before_install"
 after_install = "bomnal.setup.after_install"
+# 업데이트(bench migrate) 때도 필드·세금 설정을 맞춘다
+after_migrate = "bomnal.setup.after_install"
 
 # Uninstallation
 # ------------
@@ -160,7 +165,10 @@ after_install = "bomnal.setup.after_install"
 # Hook on document methods and events
 
 doc_events = {
-	"Company": {"after_insert": "bomnal.setup.on_company_insert"},
+	"Company": {
+		"after_insert": "bomnal.setup.on_company_insert",
+		"validate": "bomnal.biz_no.validate",
+	},
 	"Customer": {"validate": "bomnal.biz_no.validate"},
 	"Supplier": {"validate": "bomnal.biz_no.validate"},
 	"Quotation": {"before_validate": "bomnal.taxes.fill_taxes"},
